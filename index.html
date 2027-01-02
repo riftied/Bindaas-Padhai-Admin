@@ -530,18 +530,18 @@ sb.auth.getSession().then(r=>{if(r.data.session)start(r.data.session.user).catch
 (function(){var sb=window.bpsb,F=[],loaded=false,note="",prev=V.Users;
 var IN='style="width:100%;box-sizing:border-box;margin-top:10px"';
 function view(){if(!loaded)return card("App footer",'<p class="m">'+(note||"Loading footer")+'</p>');
- return card("App footer",F.map(function(x,i){return '<input data-fi="'+i+'" data-k="label" value="'+esc(x.label)+'" placeholder="Name, like Instagram" aria-label="Footer name" '+IN+'><input data-fi="'+i+'" data-k="value" value="'+esc(x.value)+'" placeholder="Link, handle, phone or email" aria-label="Footer contact" '+IN+'><button class="b red" data-ft="del:'+i+'">Remove</button>'}).join("")+'<button class="b" data-ft="add">Add more</button><button class="b green" data-ft="save">Save footer</button><p class="m" role="status" id="ftm">'+note+'</p>')}
+ return card("App footer",F.map(function(x,i){return '<input data-fi="'+i+'" data-fk="label" value="'+esc(x.label)+'" placeholder="Name, like Instagram" aria-label="Footer name" '+IN+'><input data-fi="'+i+'" data-fk="msg" value="'+esc(x.msg||"")+'" placeholder="Message" aria-label="Footer message" '+IN+'><input data-fi="'+i+'" data-fk="value" value="'+esc(x.value)+'" placeholder="Link, phone or email (hidden from students)" aria-label="Footer contact" '+IN+'><button class="b red" data-ft="del:'+i+'">Remove</button>'}).join("")+'<button class="b" data-ft="add">Add more</button><button class="b green" data-ft="save">Save footer</button><p class="m" role="status" id="ftm">'+note+'</p>')}
 V.Users=function(){var h=prev.call(V);if(user!==null)return h;if(!loaded)load();return h+view()};
 var busy=false;async function load(){if(busy)return;busy=true;var r=await sb.from("shared").select("data").eq("id",1).maybeSingle();
  if(r.error){note="Could not load footer. Reopen this tab.";setTimeout(function(){busy=false},3000)}else{F=(r.data&&r.data.data&&r.data.data.footer)||[];loaded=true;busy=false;note=""}
  if(tab==="Users")draw(false)}
-document.addEventListener("input",function(e){var t=e.target;if(t.dataset.fi!==undefined)F[t.dataset.fi][t.dataset.k]=t.value});
+document.addEventListener("input",function(e){var t=e.target;if(t.dataset.fi!==undefined)F[t.dataset.fi][t.dataset.fk]=t.value});
 document.addEventListener("click",async function(e){var b=e.target.closest("[data-ft]");if(!b)return;var a=b.dataset.ft.split(":");note="";
- if(a[0]==="add"){F.push({label:"",value:""});return draw(false)}
+ if(a[0]==="add"){F.push({label:"",msg:"",value:""});return draw(false)}
  if(a[0]==="del"){F.splice(+a[1],1);note="Tap Save footer to apply";return draw(false)}
  b.disabled=true;var m=document.getElementById("ftm");
  try{var r=await sb.from("shared").select("data").eq("id",1).maybeSingle();if(r.error)throw r.error;
-  await bpShared(function(d){d.footer=F.filter(function(x){return x.value.trim()})});m.textContent="Footer saved"}
+  await bpShared(function(d){d.footer=F.filter(function(x){return (x.label||"").trim()||(x.msg||"").trim()||(x.value||"").trim()})});m.textContent="Footer saved"}
  catch(x){m.textContent="Not saved: "+(x.message||"check internet")}b.disabled=false})})();
 </script>
 <script>/* pull down to refresh */
